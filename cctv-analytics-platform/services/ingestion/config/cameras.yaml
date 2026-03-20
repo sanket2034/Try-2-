@@ -1,0 +1,5 @@
+cameras:
+  - id: test_camera
+    source: file
+    path: /app/test_video.mp4
+    target_fps: 5

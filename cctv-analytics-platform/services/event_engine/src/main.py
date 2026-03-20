@@ -1,0 +1,138 @@
+import os
+import signal
+import sys
+import time
+import logging
+import uuid
+import yaml
+
+from shared.utils.redis_client import RedisStreamClient
+from shared.schemas.messages import TrackingMessage, EventMessage
+from src.rule_engine import RuleEngine
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - [%(levelname)s] - %(name)s: %(message)s'
+)
+logger = logging.getLogger("EventEngineApp")
+
+running = True
+
+def shutdown_handler(signum, frame):
+    global running
+    logger.info("Shutdown signal received, stopping...")
+    running = False
+
+def load_config(config_path: str) -> dict:
+    if not os.path.exists(config_path):
+        logger.warning(f"Config file not found at {config_path}. Using empty rules.")
+        return {}
+    try:
+        with open(config_path, 'r') as f:
+            return yaml.safe_load(f) or {}
+    except Exception as e:
+        logger.error(f"Failed to load config file: {e}")
+        return {}
+
+def main():
+    global running
+    signal.signal(signal.SIGINT, shutdown_handler)
+    signal.signal(signal.SIGTERM, shutdown_handler)
+
+    redis_url = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
+    rules_path = os.environ.get('RULES_PATH', 'config/rules.yaml')
+    
+    tracking_stream = "tracking_stream"
+    events_stream = "events_stream"
+    group_name = "event_engine_group"
+    consumer_name = os.environ.get('HOSTNAME', f'event_engine_{int(time.time())}')
+
+    logger.info("Loading rules configuration...")
+    rules_config = load_config(rules_path)
+    engine = RuleEngine(rules_config)
+
+    logger.info(f"Connecting to Redis at {redis_url}")
+    redis_client = RedisStreamClient(redis_url=redis_url)
+    redis_client.create_consumer_group(tracking_stream, group_name)
+
+    logger.info(f"Starting event engine consumer loop as '{consumer_name}'")
+    message_count = 0
+
+    while running:
+        messages = redis_client.consume_messages(
+            stream_name=tracking_stream,
+            group_name=group_name,
+            consumer_name=consumer_name,
+            count=10,
+            block_ms=2000
+        )
+
+        if not messages:
+            continue
+
+        for msg in messages:
+            if not running:
+                break
+                
+            try:
+                message_count += 1
+                msg_id = msg['id']
+                payload = msg['payload']
+                
+                track_msg = TrackingMessage(**payload)
+                camera_id = track_msg.camera_id
+                timestamp = track_msg.timestamp
+                
+                if message_count % 100 == 0:
+                    logger.info(f"Processed {message_count} messages. Latest frame: {track_msg.frame_id} from {camera_id} with {len(track_msg.tracks)} tracks")
+
+                # Convert pydantic models to dicts for the engine
+                tracks = [t.model_dump() for t in track_msg.tracks]
+                
+                # Evaluate rules
+                events_generated = engine.evaluate(camera_id, timestamp, tracks)
+                
+                for evt in events_generated:
+                    severity_map = {
+                        'LOITERING': 'critical',
+                        'WRONG_WAY': 'critical',
+                        'SPEED_VIOLATION': 'critical',
+                        'CROWD_FORMATION': 'warning',
+                        'LINE_CROSSING': 'warning',
+                        'OBJECT_REMOVED': 'warning',
+                        'ZONE_ENTRY': 'info',
+                        'ZONE_EXIT': 'info',
+                    }
+                    severity = severity_map.get(evt['event_type'], 'info')
+
+                    event_schema = EventMessage(
+                        event_id=str(uuid.uuid4()),
+                        camera_id=camera_id,
+                        timestamp=timestamp,
+                        event_type=evt['event_type'],
+                        severity=severity,
+                        description=evt['description'],
+                        track_ids=[evt['track_id']],
+                        metadata=evt.get('metadata', {})
+                    )
+                    
+                    # Publish event to events_stream
+                    redis_client.publish_message(
+                        stream_name=events_stream,
+                        payload=event_schema.model_dump(),
+                        max_len=50000
+                    )
+                    
+                    # Log in the required format
+                    logger.info(f"[EVENT] {evt['event_type']} detected for track_id={evt['track_id']} camera={camera_id}")
+
+                # Acknowledge tracking message
+                redis_client.acknowledge_message(tracking_stream, group_name, msg_id)
+                
+            except Exception as e:
+                logger.error(f"Error processing message {msg['id']}: {e}")
+
+    logger.info("Event engine exited gracefully.")
+
+if __name__ == "__main__":
+    main()

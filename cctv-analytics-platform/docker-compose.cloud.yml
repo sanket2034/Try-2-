@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  inference:
+    build:
+      context: .
+      dockerfile: ./services/inference/Dockerfile # Uses standard nvidia/cuda base image
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - ACCELERATOR=cuda     # Standard PyTorch/ONNX CUDA execution
+    deploy:
+      replicas: 3            # Scale horizontally to handle 50+ cameras across multiple brokers
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  tracking:
+    build: 
+      context: .
+      dockerfile: ./services/tracking/Dockerfile
+    deploy:
+      replicas: 2
+    environment:
+      - BROKER_URL=broker:9092

@@ -1,0 +1,33 @@
+zones:
+  - id: gate_zone
+    camera_id: test_camera
+    # A meaningful gate area (bottom-center strip of frame)
+    polygon: [[200,400],[1080,400],[1080,700],[200,700]]
+
+lines:
+  - id: gate_line
+    camera_id: test_camera
+    points: [[0,500],[1280,500]]
+    # Optional: allowed_direction vector for WRONG_WAY detection
+    # [0, 1] = downward allowed, [0, -1] = upward allowed
+    # Omit for bidirectional line crossing
+    # allowed_direction: [0, 1]
+
+# Thresholds
+loitering_threshold_seconds: 30
+crowd_threshold: 5
+speed_limit_px_per_sec: 300
+static_threshold_seconds: 60
+
+# Enable/disable individual rules
+rules:
+  loitering:
+    enabled: true
+  crowd_formation:
+    enabled: true
+  speed_violation:
+    enabled: true
+  wrong_way:
+    enabled: true
+  object_removed:
+    enabled: true

@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  inference:
+    build:
+      context: .
+      dockerfile: ./services/inference/Dockerfile.jetson # Uses NVIDIA L4T base image
+    runtime: nvidia                 # Requires NVIDIA Container Toolkit
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - ACCELERATOR=tensorrt
+      - MODEL_PRECISION=fp16        # Or int8 for max Edge performance
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  tracking:
+    build: 
+      context: .
+      dockerfile: ./services/tracking/Dockerfile.jetson
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - ACCELERATOR=tensorrt

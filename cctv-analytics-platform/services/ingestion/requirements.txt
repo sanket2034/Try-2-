@@ -1,0 +1,8 @@
+opencv-python-headless>=4.5
+redis>=5.0
+pydantic>=2.0
+msgpack
+lap
+cython_bbox
+PyYAML
+filterpy

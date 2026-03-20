@@ -1,0 +1,6 @@
+opencv-python-headless>=4.5
+numpy>=1.21
+redis>=5.0
+pydantic>=2.0
+msgpack
+supervision
