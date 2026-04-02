@@ -108,13 +108,55 @@ Contains common data models and utility functions used across all microservices 
 
 ## 🚀 Getting Started
 
-The entire platform is containerized using Docker. To start all services:
+Follow these steps to get the platform running on your local machine.
 
-```bash
-docker-compose up --build
-```
+### Prerequisites
 
-Access the dashboard at `http://localhost:3000` and the API documentation at `http://localhost:8000/docs`.
+- **Docker** and **Docker Compose** installed.
+- **Git** (optional, for cloning).
+- **NVIDIA GPU** (optional, but recommended for better inference performance).
+
+### Quick Start
+
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd cctv-analytics-platform
+   ```
+
+2. **Configure Environment**:
+   Copy the example environment file and adjust if necessary:
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Start the Platform**:
+   ```bash
+   docker-compose up --build
+   ```
+
+4. **Access the Services**:
+   - **Dashboard**: [http://localhost:3000](http://localhost:3000)
+   - **API Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+   - **Redis Insight** (if installed separately): [http://localhost:6379](http://localhost:6379)
+
+### ⚙️ Configuration
+
+The platform uses a `.env` file for configuration. Key variables:
+- `DATABASE_URL`: Connection string for PostgreSQL.
+- `REDIS_URL`: Connection string for Redis.
+- `POSTGRES_USER`/`PASSWORD`: Database credentials.
+
+### 🛠️ Troubleshooting
+
+#### GPU vs CPU Inference
+By default, the `inference` service is configured to use an NVIDIA GPU. If you do not have one, you should:
+1. Open `docker-compose.yml`.
+2. Comment out or remove the `deploy` section under the `inference` service.
+3. The system will automatically fallback to CPU (though it will be slower).
+
+#### Camera Configuration
+To add or modify cameras, edit `services/ingestion/config/cameras.yaml`. You can use RTSP URLs or local video files.
 
 ## 🛠️ Tech Stack & Dependencies
 

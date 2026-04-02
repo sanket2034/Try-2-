@@ -14,7 +14,7 @@ services:
       dockerfile: services/ingestion/Dockerfile
     restart: unless-stopped
     environment:
-      - REDIS_URL=redis://redis:6379/0
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
     depends_on:
       - redis
 
@@ -24,7 +24,8 @@ services:
       dockerfile: services/inference/Dockerfile
     restart: unless-stopped
     environment:
-      - REDIS_URL=redis://redis:6379/0
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+    # Comment out the 'deploy' section below if you don't have an NVIDIA GPU
     deploy:
       resources:
         reservations:
@@ -41,7 +42,7 @@ services:
       dockerfile: services/tracking/Dockerfile
     restart: unless-stopped
     environment:
-      - REDIS_URL=redis://redis:6379/0
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
     depends_on:
       - redis
 
@@ -52,8 +53,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql+asyncpg://admin:admin_password@postgres:5432/cctv_platform
-      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=${DATABASE_URL:-postgresql+asyncpg://admin:admin_password@postgres:5432/cctv_platform}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
     depends_on:
       - redis
       - postgres
@@ -66,16 +67,16 @@ services:
     depends_on:
       - redis
     environment:
-      - REDIS_URL=redis://redis:6379/0
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
     command: python src/main.py
 
   postgres:
     image: postgres:15
     restart: unless-stopped
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin_password
-      POSTGRES_DB: cctv_platform
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin_password}
+      POSTGRES_DB: ${POSTGRES_DB:-cctv_platform}
     ports:
       - "5432:5432"
     volumes:
@@ -87,6 +88,8 @@ services:
       dockerfile: services/dashboard/Dockerfile
     ports:
       - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:8000
     depends_on:
       - backend
 
