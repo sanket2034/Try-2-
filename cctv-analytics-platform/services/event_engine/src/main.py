@@ -4,11 +4,14 @@ import sys
 import time
 import logging
 import uuid
-import yaml
+
+# Explicitly add paths to resolve 'shared' and 'core' modules
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
 from shared.utils.redis_client import RedisStreamClient
 from shared.schemas.messages import TrackingMessage, EventMessage
-from src.rule_engine import RuleEngine
+from core.rules.engine import RuleEngine
 
 logging.basicConfig(
     level=logging.INFO,
@@ -23,33 +26,20 @@ def shutdown_handler(signum, frame):
     logger.info("Shutdown signal received, stopping...")
     running = False
 
-def load_config(config_path: str) -> dict:
-    if not os.path.exists(config_path):
-        logger.warning(f"Config file not found at {config_path}. Using empty rules.")
-        return {}
-    try:
-        with open(config_path, 'r') as f:
-            return yaml.safe_load(f) or {}
-    except Exception as e:
-        logger.error(f"Failed to load config file: {e}")
-        return {}
-
 def main():
     global running
     signal.signal(signal.SIGINT, shutdown_handler)
     signal.signal(signal.SIGTERM, shutdown_handler)
 
     redis_url = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
-    rules_path = os.environ.get('RULES_PATH', 'config/rules.yaml')
     
     tracking_stream = "tracking_stream"
     events_stream = "events_stream"
     group_name = "event_engine_group"
     consumer_name = os.environ.get('HOSTNAME', f'event_engine_{int(time.time())}')
 
-    logger.info("Loading rules configuration...")
-    rules_config = load_config(rules_path)
-    engine = RuleEngine(rules_config)
+    logger.info("Initializing Plugin-Based Rule Engine...")
+    engine = RuleEngine()
 
     logger.info(f"Connecting to Redis at {redis_url}")
     redis_client = RedisStreamClient(redis_url=redis_url)
@@ -78,7 +68,17 @@ def main():
                 message_count += 1
                 msg_id = msg['id']
                 payload = msg['payload']
-                
+
+                # Handle camera reset sentinel published by tracking service on video loop.
+                # Must be checked BEFORE TrackingMessage construction — the sentinel payload
+                # contains a '_reset' key that Pydantic would reject with a ValidationError.
+                if payload.get('_reset'):
+                    cam_id = payload.get('camera_id', '')
+                    logger.info(f"[{cam_id}] Received camera reset signal. Flushing RuleEngine state.")
+                    engine.reset_camera(cam_id)
+                    redis_client.acknowledge_message(tracking_stream, group_name, msg_id)
+                    continue
+
                 track_msg = TrackingMessage(**payload)
                 camera_id = track_msg.camera_id
                 timestamp = track_msg.timestamp
@@ -89,8 +89,22 @@ def main():
                 # Convert pydantic models to dicts for the engine
                 tracks = [t.model_dump() for t in track_msg.tracks]
                 
-                # Evaluate rules
+                # Evaluate rules using our plugin engine
                 events_generated = engine.evaluate(camera_id, timestamp, tracks)
+                
+                # Publish debug info for developer mode overlays
+                debug_tracks = getattr(engine, 'latest_debug_tracks', [])
+                if debug_tracks:
+                    redis_client.publish_message(
+                        stream_name="debug_stream",
+                        payload={
+                            "camera_id": camera_id,
+                            "frame_id": int(track_msg.frame_id),
+                            "timestamp": float(timestamp),
+                            "tracks": debug_tracks
+                        },
+                        max_len=100
+                    )
                 
                 for evt in events_generated:
                     severity_map = {
@@ -102,6 +116,8 @@ def main():
                         'OBJECT_REMOVED': 'warning',
                         'ZONE_ENTRY': 'info',
                         'ZONE_EXIT': 'info',
+                        'PPE_VIOLATION': 'critical',
+                        'FIRE_VIOLATION': 'critical'
                     }
                     severity = severity_map.get(evt['event_type'], 'info')
 
@@ -116,14 +132,12 @@ def main():
                         metadata=evt.get('metadata', {})
                     )
                     
-                    # Publish event to events_stream
                     redis_client.publish_message(
                         stream_name=events_stream,
                         payload=event_schema.model_dump(),
-                        max_len=50000
+                        max_len=500
                     )
                     
-                    # Log in the required format
                     logger.info(f"[EVENT] {evt['event_type']} detected for track_id={evt['track_id']} camera={camera_id}")
 
                 # Acknowledge tracking message

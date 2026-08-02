@@ -1,0 +1,28 @@
+rules:
+  loitering:
+    enabled: true
+    min_duration_seconds: 20.0
+    severity: critical
+    zone_id: counter_zone
+    description: Person loitering near jewellery counter for excessive time — theft risk.
+  intrusion:
+    enabled: true
+    min_duration_seconds: 1.0
+    severity: critical
+    zone_id: vault_zone
+    description: Person detected inside vault/restricted zone — immediate alert.
+  object_removal:
+    enabled: true
+    min_duration_seconds: 3.0
+    severity: critical
+    zone_id: display_zone
+    description: Object (bag/backpack) stationary then rapidly removed — possible theft.
+
+confidence_settings:
+  threshold: 60.0
+  weights:
+    track_stability: 0.20
+    detection_confidence: 0.30
+    zone_confidence: 0.20
+    duration_confidence: 0.15
+    history_confidence: 0.15

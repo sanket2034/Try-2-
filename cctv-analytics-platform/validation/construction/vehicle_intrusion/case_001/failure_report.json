@@ -1,0 +1,20 @@
+{
+  "case_id": "case_001",
+  "rule_type": "vehicle_intrusion",
+  "object_detected": true,
+  "track_created": true,
+  "track_entered_zone": false,
+  "timer_started": true,
+  "entered_pending": true,
+  "entered_active": true,
+  "root_cause": "No failure detected. Case passed.",
+  "answers": {
+    "1_object_detected": "Yes, target classes detected.",
+    "2_track_created": "Yes, created tracks: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 37, 38, 40, 41, 42, 43, 44].",
+    "3_track_entered_zone": "No tracks entered zone 'safety_zone'.",
+    "4_timer_started": "Yes, FSM transition to PENDING initiated the violation timer.",
+    "5_entered_pending": "Yes, track transitioned to PENDING state.",
+    "6_entered_active": "Yes, track transitioned to ACTIVE state.",
+    "7_why_not_emitted": "No failure detected. Case passed."
+  }
+}

@@ -1,0 +1,13 @@
+storage:
+  snapshots:
+    enabled: true
+    all_severities: true
+    rate_limit:
+      cooldown_seconds: 0
+  timeline:
+    enabled: true
+  replay:
+    enabled: true
+logging:
+  level: DEBUG
+  rule_debugger: true

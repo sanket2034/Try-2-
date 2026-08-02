@@ -1,0 +1,10 @@
+# NVIDIA Jetson Orin Nano - 8GB RAM, 1024-core Ampere GPU
+hardware:
+  name: jetson_orin_nano
+  device: cuda:0
+  trt_precision: fp16
+  max_fps: 15
+  inference_imgsz: 640
+  max_cameras: 4
+  half_precision: true
+  notes: Use TensorRT FP16 engine. Set TRACKER_TYPE=nvdcf.

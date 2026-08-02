@@ -1,0 +1,24 @@
+lines: []
+zones:
+- camera_id: test_camera
+  id: counter_zone
+  polygon:
+  - - 200
+    - 400
+  - - 1080
+    - 400
+  - - 1080
+    - 700
+  - - 200
+    - 700
+- camera_id: test_camera
+  id: vault_zone
+  polygon:
+  - - 50
+    - 100
+  - - 300
+    - 100
+  - - 300
+    - 400
+  - - 50
+    - 400

@@ -1,0 +1,27 @@
+vertical: manufacturing
+trt_precision: fp16
+
+models:
+  yolov8m:
+    classes:
+    - 0   # person
+    - 2   # car (proxy for wheeled machinery)
+    - 7   # truck (proxy for heavy vehicle / forklift)
+    confidence_threshold: 0.35
+    imgsz: 640
+    enabled: true
+  yolov8n_ppe:
+    classes:
+    - 1   # hardhat
+    - 2   # safety-vest
+    confidence_threshold: 0.30
+    imgsz: 416
+    temporal_decimation: 5  # Run every 5th frame — PPE check is slower model
+    enabled: true
+  fire_detector:
+    classes:
+    - 0   # fire
+    - 1   # smoke
+    confidence_threshold: 0.40
+    temporal_decimation: 10  # Run every 10th frame — fire rarely changes frame-to-frame
+    enabled: true

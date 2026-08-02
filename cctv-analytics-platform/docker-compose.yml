@@ -7,6 +7,11 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   ingestion:
     build:
@@ -15,8 +20,29 @@ services:
     restart: unless-stopped
     environment:
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - ACTIVE_VERTICAL=${ACTIVE_VERTICAL:-construction}
+      - HARDWARE_PROFILE=${HARDWARE_PROFILE:-desktop}
+      - DEPLOYMENT_ENV=${DEPLOYMENT_ENV:-development}
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          memory: 512M
+    volumes:
+      - ./core:/app/core:ro
+      - ./shared:/app/shared:ro
+      - ./verticals:/app/verticals:ro
+      - ./hardware:/app/hardware:ro
+      - ./deployment:/app/deployment:ro
+      - ./services/ingestion/src:/app/services/ingestion/src:ro
+      - ./services/ingestion/config:/app/services/ingestion/config:ro
+      - ./videos:/app/videos:ro
+      - shared_frames:/app/shared_frames
 
   inference:
     build:
@@ -25,7 +51,12 @@ services:
     restart: unless-stopped
     environment:
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
-    # Comment out the 'deploy' section below if you don't have an NVIDIA GPU
+      - ACTIVE_VERTICAL=${ACTIVE_VERTICAL:-construction}
+      - MODEL_DIR=/app/services/inference/models
+      - HARDWARE_PROFILE=${HARDWARE_PROFILE:-desktop}
+      - DEPLOYMENT_ENV=${DEPLOYMENT_ENV:-development}
+      - FORCE_CPU=${FORCE_CPU:-0}
+      - TRACKER_TYPE=${TRACKER_TYPE:-bytetrack}
     deploy:
       resources:
         reservations:
@@ -34,7 +65,15 @@ services:
               count: 1
               capabilities: [gpu]
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./core:/app/core:ro
+      - ./shared:/app/shared:ro
+      - ./verticals:/app/verticals:ro
+      - ./hardware:/app/hardware:ro
+      - ./deployment:/app/deployment:ro
+      - ./services/inference/src:/app/src:ro
 
   tracking:
     build:
@@ -43,8 +82,18 @@ services:
     restart: unless-stopped
     environment:
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - HARDWARE_PROFILE=${HARDWARE_PROFILE:-desktop}
+      - DEPLOYMENT_ENV=${DEPLOYMENT_ENV:-development}
+      - TRACKER_TYPE=${TRACKER_TYPE:-bytetrack}
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./core:/app/core:ro
+      - ./shared:/app/shared:ro
+      - ./hardware:/app/hardware:ro
+      - ./deployment:/app/deployment:ro
+      - ./services/tracking/src:/app/src:ro
 
   backend:
     build:
@@ -55,9 +104,34 @@ services:
     environment:
       - DATABASE_URL=${DATABASE_URL:-postgresql+asyncpg://admin:admin_password@postgres:5432/cctv_platform}
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - ACTIVE_VERTICAL=${ACTIVE_VERTICAL:-construction}
+      - HARDWARE_PROFILE=${HARDWARE_PROFILE:-desktop}
+      - DEPLOYMENT_ENV=${DEPLOYMENT_ENV:-development}
     depends_on:
-      - redis
-      - postgres
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    volumes:
+      - ./core:/app/core:ro
+      - ./shared:/app/shared:ro
+      - ./verticals:/app/verticals:ro
+      - ./hardware:/app/hardware:ro
+      - ./deployment:/app/deployment:ro
+      - ./services/backend/src:/app/src:ro
+      - ./events:/app/events
+      - shared_frames:/app/shared_frames
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   event_engine:
     build:
@@ -65,10 +139,21 @@ services:
       dockerfile: services/event_engine/Dockerfile
     restart: unless-stopped
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
     environment:
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - ACTIVE_VERTICAL=${ACTIVE_VERTICAL:-construction}
+      - HARDWARE_PROFILE=${HARDWARE_PROFILE:-desktop}
+      - DEPLOYMENT_ENV=${DEPLOYMENT_ENV:-development}
     command: python src/main.py
+    volumes:
+      - ./core:/app/core:ro
+      - ./shared:/app/shared:ro
+      - ./verticals:/app/verticals:ro
+      - ./hardware:/app/hardware:ro
+      - ./deployment:/app/deployment:ro
+      - ./services/event_engine/src:/app/src:ro
 
   postgres:
     image: postgres:15
@@ -81,6 +166,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-cctv_platform}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   dashboard:
     build:
@@ -91,8 +181,16 @@ services:
     environment:
       - VITE_API_URL=http://localhost:8000
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   redis_data:
   postgres_data:
+  shared_frames:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=512m"
+

@@ -1,0 +1,28 @@
+rules:
+  fire_detected:
+    enabled: true
+    min_duration_seconds: 2.0
+    severity: critical
+    description: Fire or smoke detected in the facility — immediate evacuation alert.
+  no_helmet:
+    enabled: true
+    min_duration_seconds: 2.0
+    severity: critical
+    zone_id: assembly_line_zone
+    description: Person detected without a hardhat in a mandatory PPE zone.
+  forklift_pedestrian_conflict:
+    enabled: true
+    min_duration_seconds: 1.0
+    severity: warning
+    zone_id: transit_zone
+    target_classes: [person, truck]
+    description: Pedestrian and forklift/heavy vehicle in same zone simultaneously.
+
+confidence_settings:
+  threshold: 55.0
+  weights:
+    track_stability: 0.15
+    detection_confidence: 0.30
+    zone_confidence: 0.20
+    duration_confidence: 0.20
+    history_confidence: 0.15

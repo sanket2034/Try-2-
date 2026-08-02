@@ -1,0 +1,10 @@
+# RTX Desktop - development / high-throughput production
+hardware:
+  name: rtx_desktop
+  device: cuda:0
+  trt_precision: fp32
+  max_fps: 30
+  inference_imgsz: 1280
+  max_cameras: 8
+  half_precision: true
+  notes: Full precision. Can enable yolov8l or yolov8x. Set FORCE_CPU=1 to test CPU path.

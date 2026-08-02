@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+﻿FROM python:3.10-slim
 
 WORKDIR /app
 
@@ -13,8 +13,11 @@ RUN apt-get update && apt-get install -y \
 COPY services/event_engine/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy application code, shared, core, and verticals
 COPY services/event_engine /app
 COPY shared /app/shared
+COPY core /app/core
+COPY verticals /app/verticals
 
 ENV PYTHONPATH=/app
 

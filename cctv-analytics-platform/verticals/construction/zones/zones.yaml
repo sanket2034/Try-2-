@@ -1,0 +1,29 @@
+lines: []
+zones:
+- camera_id: test_camera
+  id: danger_zone
+  # Updated for 2560x1440 frame. Old polygon (x:200-1080) covered only left 42%.
+  # New polygon covers the full human-walkable ground plane area.
+  polygon:
+  - - 100
+    - 350
+  - - 1920
+    - 350
+  - - 1920
+    - 1100
+  - - 100
+    - 1100
+- camera_id: test_camera
+  id: safety_zone
+  # Polygon updated to match actual vehicle operating area in 2560x1440 frame.
+  # YOLO diagnostic confirmed vehicles appear at x:1350-1950, y:420-680.
+  # Zone covers the vehicle corridor with generous margins.
+  polygon:
+  - - 1200
+    - 380
+  - - 2050
+    - 380
+  - - 2050
+    - 750
+  - - 1200
+    - 750

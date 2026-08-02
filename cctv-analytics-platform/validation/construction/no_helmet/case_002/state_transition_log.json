@@ -1,0 +1,200 @@
+[
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 1,
+    "from_state": "IDLE",
+    "to_state": "CAR_DETECTED"
+  },
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 2,
+    "from_state": "IDLE",
+    "to_state": "PERSON_DETECTED"
+  },
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 4,
+    "from_state": "IDLE",
+    "to_state": "CAR_DETECTED"
+  },
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 3,
+    "from_state": "IDLE",
+    "to_state": "PERSON_DETECTED"
+  },
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 5,
+    "from_state": "IDLE",
+    "to_state": "PERSON_DETECTED"
+  },
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 6,
+    "from_state": "IDLE",
+    "to_state": "PERSON_DETECTED"
+  },
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 2,
+    "from_state": "PERSON_DETECTED",
+    "to_state": "PENDING"
+  },
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 3,
+    "from_state": "PERSON_DETECTED",
+    "to_state": "PENDING"
+  },
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 5,
+    "from_state": "PERSON_DETECTED",
+    "to_state": "PENDING"
+  },
+  {
+    "timestamp": 0.04576135453609427,
+    "track_id": 6,
+    "from_state": "PERSON_DETECTED",
+    "to_state": "PENDING"
+  },
+  {
+    "timestamp": 0.09152270907218854,
+    "track_id": 7,
+    "from_state": "IDLE",
+    "to_state": "CAR_DETECTED"
+  },
+  {
+    "timestamp": 0.09152270907218854,
+    "track_id": 8,
+    "from_state": "IDLE",
+    "to_state": "CAR_DETECTED"
+  },
+  {
+    "timestamp": 0.2059260954124242,
+    "track_id": 3,
+    "from_state": "PENDING",
+    "to_state": "IDLE"
+  },
+  {
+    "timestamp": 0.2745681272165656,
+    "track_id": 3,
+    "from_state": "IDLE",
+    "to_state": "PENDING"
+  },
+  {
+    "timestamp": 1.1669145406704038,
+    "track_id": 9,
+    "from_state": "IDLE",
+    "to_state": "PERSON_DETECTED"
+  },
+  {
+    "timestamp": 1.1669145406704038,
+    "track_id": 9,
+    "from_state": "PERSON_DETECTED",
+    "to_state": "PENDING"
+  },
+  {
+    "timestamp": 1.5558860542272053,
+    "track_id": 2,
+    "from_state": "PENDING",
+    "to_state": "IDLE"
+  },
+  {
+    "timestamp": 1.5558860542272053,
+    "track_id": 3,
+    "from_state": "PENDING",
+    "to_state": "IDLE"
+  },
+  {
+    "timestamp": 1.8762155359798651,
+    "track_id": 5,
+    "from_state": "PENDING",
+    "to_state": "IDLE"
+  },
+  {
+    "timestamp": 2.036380276856195,
+    "track_id": 6,
+    "from_state": "PENDING",
+    "to_state": "IDLE"
+  },
+  {
+    "timestamp": 5.857453380620067,
+    "track_id": 16,
+    "from_state": "IDLE",
+    "to_state": "PERSON_DETECTED"
+  },
+  {
+    "timestamp": 5.857453380620067,
+    "track_id": 16,
+    "from_state": "PERSON_DETECTED",
+    "to_state": "PENDING"
+  },
+  {
+    "timestamp": 11.165770506807002,
+    "track_id": 1,
+    "from_state": "CAR_DETECTED",
+    "to_state": "RESET"
+  },
+  {
+    "timestamp": 11.165770506807002,
+    "track_id": 4,
+    "from_state": "CAR_DETECTED",
+    "to_state": "RESET"
+  },
+  {
+    "timestamp": 11.371696602219426,
+    "track_id": 9,
+    "from_state": "PENDING",
+    "to_state": "RESET"
+  },
+  {
+    "timestamp": 15.307173092323533,
+    "track_id": 7,
+    "from_state": "CAR_DETECTED",
+    "to_state": "RESET"
+  },
+  {
+    "timestamp": 15.42157647866377,
+    "track_id": 2,
+    "from_state": "IDLE",
+    "to_state": "RESET"
+  },
+  {
+    "timestamp": 15.604621896808146,
+    "track_id": 26,
+    "from_state": "IDLE",
+    "to_state": "PERSON_DETECTED"
+  },
+  {
+    "timestamp": 15.604621896808146,
+    "track_id": 26,
+    "from_state": "PERSON_DETECTED",
+    "to_state": "PENDING"
+  },
+  {
+    "timestamp": 17.27491133737559,
+    "track_id": 16,
+    "from_state": "PENDING",
+    "to_state": "RESET"
+  },
+  {
+    "timestamp": 17.984212332685047,
+    "track_id": 29,
+    "from_state": "IDLE",
+    "to_state": "PERSON_DETECTED"
+  },
+  {
+    "timestamp": 17.984212332685047,
+    "track_id": 29,
+    "from_state": "PERSON_DETECTED",
+    "to_state": "PENDING"
+  },
+  {
+    "timestamp": 19.288410936963736,
+    "track_id": 26,
+    "from_state": "PENDING",
+    "to_state": "ACTIVE"
+  }
+]

@@ -1,0 +1,10 @@
+# NVIDIA Jetson Nano - 4GB RAM, 128-core Maxwell GPU
+hardware:
+  name: jetson_nano
+  device: cuda:0
+  trt_precision: int8
+  max_fps: 3
+  inference_imgsz: 416
+  max_cameras: 2
+  half_precision: false
+  notes: Use TensorRT INT8 engine. Recommended model yolov8n imgsz=416.

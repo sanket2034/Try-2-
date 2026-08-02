@@ -1,0 +1,30 @@
+rules:
+  vehicle_in_pedestrian_zone:
+    enabled: true
+    min_duration_seconds: 2.0
+    severity: critical
+    zone_id: pedestrian_aisle
+    target_classes: [car, truck]
+    description: Forklift or vehicle detected in pedestrian-only aisle — collision risk.
+  loitering:
+    enabled: true
+    min_duration_seconds: 30.0
+    severity: warning
+    zone_id: loading_bay
+    description: Person loitering in loading bay longer than allowed dwell time.
+  pedestrian_in_vehicle_lane:
+    enabled: true
+    min_duration_seconds: 3.0
+    severity: warning
+    zone_id: forklift_lane
+    target_classes: [person]
+    description: Pedestrian detected in active forklift lane — near-miss risk.
+
+confidence_settings:
+  threshold: 50.0
+  weights:
+    track_stability: 0.20
+    detection_confidence: 0.25
+    zone_confidence: 0.20
+    duration_confidence: 0.20
+    history_confidence: 0.15

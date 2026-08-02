@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+﻿FROM python:3.10-slim
 
 WORKDIR /app
 
@@ -19,8 +19,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy test video for development mode
 COPY services/ingestion/test_video.mp4 /app/test_video.mp4
 
-# Copy shared modules and local source
+# Copy shared modules, core, verticals and local source
 COPY shared /app/shared
+COPY core /app/core
+COPY verticals /app/verticals
 COPY services/ingestion /app/services/ingestion
 
 # Set Python path to make modules resolvable

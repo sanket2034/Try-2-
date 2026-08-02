@@ -1,0 +1,13 @@
+lines: []
+zones:
+- camera_id: test_camera
+  id: assembly_line_zone
+  polygon:
+  - - 200
+    - 400
+  - - 1200
+    - 400
+  - - 1200
+    - 800
+  - - 200
+    - 800

@@ -1,0 +1,21 @@
+vertical: warehouse
+trt_precision: fp16
+
+# yolov8n — fastest model, optimised for high-throughput warehouse feeds
+models:
+  yolov8n:
+    classes:
+    - 0   # person (pedestrian)
+    - 2   # car
+    - 7   # truck (proxy for forklift / heavy vehicle)
+    confidence_threshold: 0.25
+    imgsz: 640
+    enabled: true
+  yolov8n_ppe:
+    classes:
+    - 1   # hardhat
+    - 2   # safety-vest
+    confidence_threshold: 0.30
+    imgsz: 416
+    temporal_decimation: 8  # Secondary PPE check — run every 8th frame
+    enabled: false  # Enable when yolov8n_ppe weights are available

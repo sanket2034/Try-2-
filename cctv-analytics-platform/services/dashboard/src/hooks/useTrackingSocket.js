@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-const WS_URL = 'ws://localhost:8000/ws/tracking';
+// Derive WebSocket URL from the API URL env var so this works in any deployment.
+// Falls back to localhost:8000 for local development.
+const _apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const WS_URL = _apiUrl.replace(/^http/, 'ws') + '/ws/tracking';
 const RECONNECT_BASE_MS = 1000;
 const RECONNECT_MAX_MS = 16000;
 
@@ -14,7 +17,7 @@ const RECONNECT_MAX_MS = 16000;
  *   wsStatus    – 'connecting' | 'connected' | 'disconnected'
  */
 export function useTrackingSocket() {
-  const [detections, setDetections] = useState([]);
+  const [detectionsByCamera, setDetectionsByCamera] = useState({});
   const [wsStatus, setWsStatus] = useState('disconnected');
 
   const wsRef = useRef(null);
@@ -37,8 +40,11 @@ export function useTrackingSocket() {
     ws.onmessage = (event) => {
       try {
         const msg = JSON.parse(event.data);
-        // msg.tracks is already the full array for this frame
-        setDetections(msg.tracks || []);
+        const camId = msg.camera_id || 'test_camera';
+        setDetectionsByCamera(prev => ({
+          ...prev,
+          [camId]: msg.tracks || []
+        }));
       } catch {
         // ignore unparseable frames
       }
@@ -70,5 +76,9 @@ export function useTrackingSocket() {
     };
   }, [connect]);
 
-  return { detections, wsStatus };
+  return { 
+    detections: detectionsByCamera['test_camera'] || [], 
+    detectionsByCamera, 
+    wsStatus 
+  };
 }

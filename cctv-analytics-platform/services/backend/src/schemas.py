@@ -17,5 +17,6 @@ class EventCreate(EventBase):
 
 class EventResponse(EventBase):
     id: UUID
+    event_id: Optional[str] = None   # Original UUID from the event engine (for frontend dedup)
     
     model_config = ConfigDict(from_attributes=True)

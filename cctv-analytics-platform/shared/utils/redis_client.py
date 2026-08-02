@@ -1,3 +1,4 @@
+import redis
 import msgpack
 
 class RedisStreamClient:
@@ -25,7 +26,9 @@ class RedisStreamClient:
             )
             return message_id
         except Exception as e:
-            print(f"Error publishing binary to {stream_name}: {e}")
+            import sys
+            sys.stderr.write(f"Error publishing binary to {stream_name}: {e}\n")
+            sys.stderr.flush()
             return None
 
     def create_consumer_group(self, stream_name: str, group_name: str):
@@ -81,6 +84,37 @@ class RedisStreamClient:
             self.client.xack(stream_name, group_name, message_id)
         except Exception as e:
             print(f"Error acknowledging message {message_id}: {e}")
+
+    def set_bytes(self, key: str, value: bytes, ex: int = None):
+        """
+        Store raw bytes under a Redis key.
+        Used for cross-container frame sharing (e.g., key='frame:test_camera').
+        
+        Args:
+            key: Redis key to store under.
+            value: Raw bytes to store (e.g., JPEG frame).
+            ex: Optional TTL in seconds.
+        """
+        try:
+            self.client.set(key, value, ex=ex)
+        except Exception as e:
+            import sys
+            sys.stderr.write(f"Error writing bytes to Redis key {key}: {e}\n")
+            sys.stderr.flush()
+
+    def get_bytes(self, key: str) -> bytes:
+        """
+        Retrieve raw bytes stored under a Redis key.
+        Returns None if key does not exist.
+        """
+        try:
+            return self.client.get(key)
+        except Exception as e:
+            import sys
+            sys.stderr.write(f"Error reading bytes from Redis key {key}: {e}\n")
+            sys.stderr.flush()
+            return None
+
 
 
 # ==============================================================================

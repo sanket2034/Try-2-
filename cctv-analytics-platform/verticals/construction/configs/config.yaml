@@ -1,0 +1,38 @@
+models:
+  yolov8m:
+    classes:
+    - 0
+    - 2
+    - 3
+    - 5
+    - 7
+    confidence_threshold: 0.35
+    imgsz: 1280
+    enabled: true
+  yolov8s:
+    classes:
+    - 0
+    - 2
+    - 3
+    - 5
+    - 7
+    confidence_threshold: 0.45
+    enabled: false
+  yolov8n:
+    classes:
+    - 0
+    - 2
+    - 3
+    - 5
+    - 7
+    confidence_threshold: 0.25
+    imgsz: 640
+    enabled: false
+  yolov8n_ppe:
+    classes:
+    - 1
+    - 2
+    confidence_threshold: 0.30
+    enabled: false   # Disabled: dedicated yolov8n_ppe.pt weights not available
+vertical: construction
+

@@ -1,0 +1,20 @@
+vertical: jewellery
+trt_precision: fp16
+
+# yolov8m — medium model for high-security accuracy (loitering, object removal)
+models:
+  yolov8m:
+    classes:
+    - 0   # person
+    - 24  # backpack (proxy for bag / object removal detection)
+    - 26  # handbag
+    confidence_threshold: 0.35
+    imgsz: 640
+    enabled: true
+  yolov8n:
+    classes:
+    - 0   # person
+    confidence_threshold: 0.25
+    imgsz: 416
+    temporal_decimation: 6  # Lightweight crowd-count check on every 6th frame
+    enabled: false

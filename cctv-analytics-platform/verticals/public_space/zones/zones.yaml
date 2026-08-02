@@ -1,0 +1,23 @@
+lines:
+- allowed_direction:
+  - 0
+  - 1
+  camera_id: test_camera
+  id: main_road_line
+  points:
+  - - 0
+    - 500
+  - - 1280
+    - 500
+zones:
+- camera_id: test_camera
+  id: plaza_zone
+  polygon:
+  - - 100
+    - 100
+  - - 1100
+    - 100
+  - - 1100
+    - 700
+  - - 100
+    - 700

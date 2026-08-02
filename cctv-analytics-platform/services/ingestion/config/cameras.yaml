@@ -3,3 +3,13 @@ cameras:
     source: file
     path: /app/test_video.mp4
     target_fps: 5
+
+  - id: camera_2
+    source: file
+    path: "/app/videos/VIGI C540V 1.0_DD3C_20260217080000-20260217090000_32.mp4"
+    target_fps: 5
+
+  - id: camera_3
+    source: file
+    path: "/app/videos/VIGI C540V 1.0_DD3C_20260218200000-20260218210000_9.mp4"
+    target_fps: 5

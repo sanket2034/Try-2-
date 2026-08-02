@@ -1,0 +1,22 @@
+vertical: public_space
+trt_precision: fp16
+
+# yolov8n — fastest model, optimised for crowd/pedestrian feeds at city scale
+models:
+  yolov8n:
+    classes:
+    - 0   # person
+    - 2   # car
+    - 3   # motorbike
+    - 5   # bus
+    - 7   # truck
+    confidence_threshold: 0.25
+    imgsz: 640
+    enabled: true
+  yolov8m:
+    classes:
+    - 0   # person (higher-accuracy crowd analysis)
+    confidence_threshold: 0.40
+    imgsz: 640
+    temporal_decimation: 15  # Deep crowd-density check every 15th frame
+    enabled: false

@@ -1,0 +1,27 @@
+rules:
+  crowd_formation:
+    enabled: true
+    severity: warning
+    threshold: 10
+    zone_id: plaza_zone
+    description: Crowd exceeds threshold in public plaza — safety/crowd control alert.
+  loitering:
+    enabled: true
+    min_duration_seconds: 60.0
+    severity: warning
+    zone_id: plaza_zone
+    description: Individual loitering in public space beyond permitted dwell time.
+  wrong_way:
+    enabled: true
+    line_id: main_road_line
+    severity: critical
+    description: Person or vehicle detected moving in prohibited direction across line.
+
+confidence_settings:
+  threshold: 45.0
+  weights:
+    track_stability: 0.15
+    detection_confidence: 0.25
+    zone_confidence: 0.20
+    duration_confidence: 0.20
+    history_confidence: 0.20

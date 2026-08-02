@@ -1,0 +1,13 @@
+lines: []
+zones:
+- camera_id: test_camera
+  id: loading_bay
+  polygon:
+  - - 200
+    - 300
+  - - 1000
+    - 300
+  - - 1000
+    - 700
+  - - 200
+    - 700

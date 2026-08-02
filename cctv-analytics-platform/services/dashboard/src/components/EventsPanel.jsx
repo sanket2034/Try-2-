@@ -1,14 +1,16 @@
 import React from 'react';
 
 const EVENT_ICONS = {
-  ZONE_ENTRY: '📥',
-  ZONE_EXIT: '📤',
-  LINE_CROSSING: '🚶',
-  WRONG_WAY: '⛔',
-  LOITERING: '⏱️',
+  ZONE_ENTRY: '🚪',
+  ZONE_EXIT: '🚶',
+  LINE_CROSSING: '🚷',
+  WRONG_WAY: '🚫',
+  LOITERING: '⏳',
   CROWD_FORMATION: '👥',
-  SPEED_VIOLATION: '🚨',
+  SPEED_VIOLATION: '⚡',
   OBJECT_REMOVED: '📦',
+  PPE_VIOLATION: '🪖',
+  FIRE_VIOLATION: '🔥'
 };
 
 function getSeverityClass(severity = '') {

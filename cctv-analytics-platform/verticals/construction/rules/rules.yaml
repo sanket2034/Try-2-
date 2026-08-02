@@ -1,0 +1,24 @@
+rules:
+  no_helmet:
+    enabled: true
+    min_duration_seconds: 3.0
+    severity: critical
+    zone_id: danger_zone
+  vehicle_intrusion:
+    enabled: true
+    min_duration_seconds: 1.0
+    severity: warning
+    zone_id: safety_zone
+    # FIXED: Use canonical YOLOv8 COCO class names. 'motorcycle' → 'motorbike'.
+    # 'van' and 'forklift' require custom model weights (not in COCO).
+    # tracker.py GLOBAL_CLASS_MAP maps both 'motorbike' and 'motorcycle' to same id.
+    target_classes: [car, truck, bus, motorbike, motorcycle]
+
+confidence_settings:
+  threshold: 50.0
+  weights:
+    track_stability: 0.15
+    detection_confidence: 0.25
+    zone_confidence: 0.20
+    duration_confidence: 0.20
+    history_confidence: 0.20

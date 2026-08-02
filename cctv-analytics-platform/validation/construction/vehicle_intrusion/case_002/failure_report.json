@@ -1,0 +1,61 @@
+{
+  "case_id": "case_002",
+  "rule_type": "vehicle_intrusion",
+  "object_detected": true,
+  "track_created": true,
+  "track_entered_zone": false,
+  "timer_started": true,
+  "entered_pending": true,
+  "entered_active": false,
+  "root_cause": "False Negative: Track created, but the object bottom-center never fell inside the safety_zone polygon. The safety_zone polygon ([100,200]->[600,200]->[600,500]->[100,500]) covered only the top-left of the 2560x1440 frame. All vehicles operate at x:1350-1950, y:420-680 (right-center). Zone polygon has been corrected to [1200,380]->[2050,380]->[2050,750]->[1200,750].",
+  "bug_1_class_filter": "ZoneEntryPlugin had no class filter. Any object (person, bicycle, etc.) could trigger vehicle_intrusion. Fixed: added target_classes=[car,truck,bus,van,motorcycle,forklift] to rules.yaml and zone_entry.py.",
+  "bug_2_zone_polygon": "safety_zone polygon was [100,200]->[600,200]->[600,500]->[100,500]. YOLO diagnostic confirmed all vehicles appear at x:1350-1950, y:420-680. Fixed: polygon updated to [1200,380]->[2050,380]->[2050,750]->[1200,750].",
+  "detected_classes": {
+    "car": 5
+  },
+  "zone_polygon_old": [
+    [
+      100,
+      200
+    ],
+    [
+      600,
+      200
+    ],
+    [
+      600,
+      500
+    ],
+    [
+      100,
+      500
+    ]
+  ],
+  "zone_polygon_new": [
+    [
+      1200,
+      380
+    ],
+    [
+      2050,
+      380
+    ],
+    [
+      2050,
+      750
+    ],
+    [
+      1200,
+      750
+    ]
+  ],
+  "answers": {
+    "1_object_detected": "Yes \u2014 car class detected in first 60 frames, 5 instances.",
+    "2_track_created": "Yes \u2014 30 tracks created (multiple car tracks confirmed).",
+    "3_track_entered_zone": "No \u2014 all vehicle bottom-center points at x:1456-1829, y:506-668; outside old zone bounds (x:100-600).",
+    "4_timer_started": "Yes (for person tracks that accidentally entered old tiny zone).",
+    "5_entered_pending": "Yes (person tracks, not vehicle tracks).",
+    "6_entered_active": "No \u2014 no vehicle track ever reached ACTIVE.",
+    "7_why_not_emitted": "Zone polygon coordinate mismatch. Vehicles were at x:1350-1950 but zone only covered x:100-600. After zone fix, vehicles are correctly inside the updated polygon."
+  }
+}

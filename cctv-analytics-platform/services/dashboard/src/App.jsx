@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { fetchEvents } from './api';
+import React, { useState, useEffect, useRef } from 'react';
 import CameraFeed   from './components/CameraFeed';
 import EventsPanel  from './components/EventsPanel';
 import { useTrackingSocket } from './hooks/useTrackingSocket';
@@ -13,39 +12,41 @@ function StatusBadge({ status }) {
   );
 }
 
-function SummaryStrip({ detections, events }) {
-  const persons = detections.filter(d => d.class_name === 'person').length;
-  const vehicles = detections.filter(d =>
-    ['car', 'truck', 'bus', 'motorbike'].includes(d.class_name)
-  ).length;
-  const criticalEvents = events.filter(e =>
-    e.severity === 'critical'
-  ).length;
-  const warningEvents = events.filter(e =>
-    e.severity === 'warning'
-  ).length;
+function InlineSummary({ detectionsByCamera, events }) {
+  let persons = 0;
+  let vehicles = 0;
+
+  Object.values(detectionsByCamera || {}).forEach(dets => {
+    persons += dets.filter(d => d.class_name === 'person').length;
+    vehicles += dets.filter(d =>
+      ['car', 'truck', 'bus', 'motorbike'].includes(d.class_name)
+    ).length;
+  });
+
+  const criticalEvents = events.filter(e => e.severity === 'critical').length;
+  const warningEvents = events.filter(e => e.severity === 'warning').length;
 
   return (
-    <div className="summary-strip">
-      <div className="summary-item summary-persons">
-        <span className="summary-icon">👤</span>
-        <span className="summary-value">{persons}</span>
-        <span className="summary-label">People</span>
+    <div className="header-summary">
+      <div className="summary-pill summary-persons">
+        <span className="pill-dot"></span>
+        <span className="pill-val">{persons}</span>
+        <span className="pill-lbl">People</span>
       </div>
-      <div className="summary-item summary-vehicles">
-        <span className="summary-icon">🚗</span>
-        <span className="summary-value">{vehicles}</span>
-        <span className="summary-label">Vehicles</span>
+      <div className="summary-pill summary-vehicles">
+        <span className="pill-dot"></span>
+        <span className="pill-val">{vehicles}</span>
+        <span className="pill-lbl">Vehicles</span>
       </div>
-      <div className="summary-item summary-critical">
-        <span className="summary-icon">🚨</span>
-        <span className="summary-value">{criticalEvents}</span>
-        <span className="summary-label">Critical</span>
+      <div className="summary-pill summary-critical">
+        <span className="pill-dot"></span>
+        <span className="pill-val">{criticalEvents}</span>
+        <span className="pill-lbl">Critical</span>
       </div>
-      <div className="summary-item summary-warning">
-        <span className="summary-icon">⚠️</span>
-        <span className="summary-value">{warningEvents}</span>
-        <span className="summary-label">Warnings</span>
+      <div className="summary-pill summary-warning">
+        <span className="pill-dot"></span>
+        <span className="pill-val">{warningEvents}</span>
+        <span className="pill-lbl">Warnings</span>
       </div>
     </div>
   );
@@ -57,12 +58,48 @@ function App() {
   const [error, setError]     = useState(null);
   const [clock, setClock]     = useState(new Date());
 
-  const { detections, wsStatus } = useTrackingSocket();
+  const [viewMode, setViewMode] = useState('single');
+  const [selectedCamera, setSelectedCamera] = useState('test_camera');
+
+  const cameras = ['test_camera', 'camera_2', 'camera_3'];
+
+  // Stable map of event_id/id -> event object to deduplicate across polls
+  const eventMapRef = useRef(new Map());
+  // Cursor: only fetch events newer than this timestamp (ISO string)
+  const sinceRef    = useRef(null);
+
+  const { detectionsByCamera, wsStatus } = useTrackingSocket();
 
   const loadEvents = async () => {
     try {
-      const data = await fetchEvents();
-      setEvents(data);
+      const url = sinceRef.current
+        ? `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/events?limit=50&since=${encodeURIComponent(sinceRef.current)}`
+        : `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/events?limit=50`;
+
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Failed to fetch events');
+      const data = await res.json();
+
+      if (data.length > 0) {
+        let changed = false;
+        data.forEach(evt => {
+          const key = evt.event_id || String(evt.id);
+          if (!eventMapRef.current.has(key)) {
+            eventMapRef.current.set(key, evt);
+            changed = true;
+          }
+        });
+
+        if (changed) {
+          // Update cursor to the most recent timestamp seen
+          sinceRef.current = data[0].timestamp;
+          // Rebuild array sorted newest-first, capped at 100 entries
+          const sorted = Array.from(eventMapRef.current.values())
+            .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+            .slice(0, 100);
+          setEvents(sorted);
+        }
+      }
       setError(null);
     } catch (err) {
       setError('Failed to connect to backend API');
@@ -88,22 +125,57 @@ function App() {
           </div>
           <div>
             <h1 className="header-title">CCTV AI Analytics</h1>
-            <p className="header-sub">Real-time detection &amp; event monitoring</p>
+            <p className="header-sub">Real-time edge security panel</p>
           </div>
         </div>
+
+        <div className="header-center">
+          <div className="view-modes-toggle">
+            <button 
+              className={`toggle-btn ${viewMode === 'single' ? 'active' : ''}`}
+              onClick={() => setViewMode('single')}
+            >
+              Single Feed
+            </button>
+            <button 
+              className={`toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
+              onClick={() => setViewMode('grid')}
+            >
+              Grid View (3 Streams)
+            </button>
+          </div>
+        </div>
+
         <div className="header-right">
+          <InlineSummary detectionsByCamera={detectionsByCamera} events={events} />
+          <div className="header-divider" />
           <StatusBadge status={wsStatus} />
           <span className="header-clock">
-            {clock.toLocaleTimeString()}
+            {clock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
           </span>
         </div>
       </header>
 
-      {/* Summary strip */}
-      <SummaryStrip detections={detections} events={events} />
-
       <main className="dashboard-main">
-        <CameraFeed detections={detections} />
+        {viewMode === 'single' ? (
+          <CameraFeed 
+            cameraId={selectedCamera} 
+            detections={detectionsByCamera[selectedCamera] || []} 
+            cameras={cameras}
+            selectedCamera={selectedCamera}
+            onCameraChange={setSelectedCamera}
+          />
+        ) : (
+          <div className="camera-grid">
+            {cameras.map(camId => (
+              <CameraFeed 
+                key={camId} 
+                cameraId={camId} 
+                detections={detectionsByCamera[camId] || []} 
+              />
+            ))}
+          </div>
+        )}
         <EventsPanel events={events} loading={loading} error={error} />
       </main>
     </div>
